@@ -255,29 +255,19 @@ export default function StaffBookingsPage() {
   );
 
   const startService = async (bookingId: string) => {
-    setSubmittingId(bookingId);
-    const { data, error } = await supabase
-      .from('bookings')
-      .update({ status: 'IN_PROGRESS', actual_start_at: new Date().toISOString() })
-      .eq('id', bookingId)
-      .eq('status', 'CONFIRMED')
-      .select('id')
-      .maybeSingle();
-    setSubmittingId(null);
+  setSubmittingId(bookingId);
+  const { error } = await supabase.rpc('start_booking_atomic', {
+    p_booking_id: bookingId,
+  });
+  setSubmittingId(null);
 
-    if (error) {
-      return flash('err', error.message);
-    }
-    if (!data) {
-      return flash(
-        'err',
-        'ไม่สามารถเปลี่ยนสถานะเป็นกำลังให้บริการได้ (อาจติดสิทธิ์ RLS สำหรับช่าง หรือสถานะคิวถูกเปลี่ยนแล้ว) — ช่างสามารถกด "เสร็จสิ้นบริการ" เพื่อปิดงานผ่าน RPC ได้ทันที หรือเพิ่ม RPC start_booking_atomic ใน Supabase'
-      );
-    }
+  if (error) {
+    return flash('err', error.message);
+  }
 
-    flash('ok', 'เปลี่ยนสถานะเป็น "กำลังให้บริการ" แล้ว');
-    setRefreshKey((k) => k + 1);
-  };
+  flash('ok', 'เปลี่ยนสถานะเป็น "กำลังให้บริการ" แล้ว');
+  setRefreshKey((k) => k + 1);
+};
 
   const openCompletePanel = (b: ActiveBooking) => {
     setActiveContactId(null);

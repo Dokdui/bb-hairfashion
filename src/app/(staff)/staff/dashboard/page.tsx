@@ -78,14 +78,13 @@ export default function StaffDashboardPage() {
   };
 
   const startService = async (id: string) => {
-    const { error } = await supabase
-      .from('bookings')
-      .update({ status: 'IN_PROGRESS', actual_start_at: new Date().toISOString() })
-      .eq('id', id);
-    if (error) return flash('err', error.message);
-    flash('ok', 'เริ่มให้บริการแล้ว');
-    loadData();
-  };
+  const { error } = await supabase.rpc('start_booking_atomic', {
+    p_booking_id: id,
+  });
+  if (error) return flash('err', error.message);
+  flash('ok', 'เริ่มให้บริการแล้ว');
+  loadData();
+};
 
   const openCompleteModal = (b: StaffBooking) => {
     setActiveCompleteId(b.id);
